@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MoodMelody | AI Music Experience</title>
+
+    <!-- Google Fonts: Outfit for a modern, stylish look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #a855f7;
+            --accent-color: #ec4899;
+            --background-dark: #0f172a;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--background-dark);
+            background-image:
+                radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 1) 0, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Animation */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle, rgba(168, 85, 247, 0.15) 100%, transparent 50%);
+            animation: rotate 20s linear infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            letter-spacing: -1px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            gap: 30px;
+        }
+
+        /* Glassmorphism Card for Camera */
+        #camera-box {
+            width: 100%;
+            max-width: 640px;
+            aspect-ratio: 4/3;
+            background: #000;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+            /* Mirror effect */
+        }
+
+        .controls-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            border-radius: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            width: 100%;
+        }
+
+        button {
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        #result {
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            text-align: center;
+            padding: 10px;
+            border-radius: 12px;
+            width: 100%;
+        }
+
+        #result b {
+            color: var(--accent-color);
+            margin: 0 5px;
+        }
+
+        .auto-status {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 10px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(236, 72, 153, 0.2);
+            color: var(--accent-color);
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 1px solid rgba(236, 72, 153, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(236, 72, 153, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(236, 72, 153, 0);
+            }
+        }
+
+        #youtube-player {
+            width: 100%;
+            max-width: 640px;
+            display: none;
+            background: var(--glass-bg);
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #youtube-player iframe {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 16px;
+            border: none;
+        }
+
+        .video-info {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .video-info b {
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        .video-info small {
+            color: var(--text-muted);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            #camera-box {
+                width: 100%;
+            }
+
+            .controls-container {
+                padding: 15px;
+            }
+
+            button {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>MoodMelody</h1>
+    <p class="subtitle">Your face is the DJ. Let your emotions play the music.</p>
+
+    <div class="main-container">
+        <div id="camera-box">
+            <video id="video" autoplay playsinline></video>
+        </div>
+
+        <div id="result">Ready to start...</div>
+
+        <div class="controls-container">
+            <button class="btn-success" onclick="startCamera()">
+                <span>📷</span> Start Camera
+            </button>
+            <button class="btn-danger" onclick="stopCamera()">
+                <span>🛑</span> Stop
+            </button>
+            <button class="btn-secondary" onclick="captureImage()">
+                <span>📸</span> Capture
+            </button>
+            <button class="btn-primary" onclick="recognizeFace()">
+                <span>👤</span> Identify Me
+            </button>
+            <button class="btn-primary" onclick="detectEmotion()">
+                <span>🎭</span> Detect Mood
+            </button>
+        </div>
+
+        <div class="controls-container" style="margin-top: -15px;">
+            <button class="btn-primary"
+                style="background: linear-gradient(135deg, #8b5cf6, #6366f1); width: 100%; justify-content: center;"
+                onclick="startAutoDetection()">
+                <span>▶️</span> Start Auto-DJ Mode
+            </button>
+            <button class="btn-secondary" style="width: 100%; justify-content: center;" onclick="stopAutoDetection()">
+                <span>⏸️</span> Pause Auto-DJ
+            </button>
+        </div>
+
+        <div id="youtube-player">
+            <iframe id="youtube-iframe" src=""
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen></iframe>
+            <div class="video-info" id="video-info"></div>
+        </div>
+    </div>
+
+    <script>
+        let video = document.getElementById("video");
+        let stream;
+        let lastResponse = null;
+        let autoDetectionInterval = null;
+        let isAutoDetecting = false;
+
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                updateResult("Camera is ON", "neutral");
+            } catch (err) {
+                alert("Camera access blocked or unavailable.");
+            }
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(t => t.stop());
+                video.srcObject = null;
+                updateResult("Camera is OFF", "neutral");
+                stopAutoDetection();
+            }
+        }
+
+        function getImageBase64() {
+            if (!stream) return null;
+            let canvas = document.createElement("canvas");
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            let ctx = canvas.getContext("2d");
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL("image/png");
+        }
+
+        function updateResult(text, type = "neutral") {
+            const resultEl = document.getElementById('result');
+            resultEl.innerHTML = text;
+            // Could add color coding based on type if desired
+        }
+
+        async function captureImage() {
+            const img = getImageBase64();
+            if (!img) return alert("Camera is OFF");
+
+            updateResult("Capturing...", "neutral");
+
+            await fetch("/capture", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ image: img })
+            });
+            updateResult("Image captured and saved!", "success");
+            setTimeout(() => updateResult("Ready..."), 2000);
+        }
+
+        async function recognizeFace() {
+            const img = getImageBase64();
+            if (!img) return alert("Camera is OFF");
+
+            updateResult("Scanning face...", "neutral");
+            const res = await fetch("/api/recognize", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ image: img })
+            });
+            const data = await res.json();
+
+            let message = `Face: <b>${data.name}</b>`;
+            if (data.distance) message += ` <small>(score: ${data.distance.toFixed(3)})</small>`;
+
+            updateResult(message, "success");
+            lastResponse = data;
+        }
+
+        async function detectEmotion() {
+            const img = getImageBase64();
+            if (!img) return alert("Camera is OFF");
+
+            if (!isAutoDetecting) {
+                updateResult("Reading emotions...", "neutral");
+            }
+
+            const res = await fetch("/api/emotion", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ image: img })
+            });
+            const data = await res.json();
+
+            const autoStatus = isAutoDetecting ? '<span class="auto-status">AUTO-DJ ACTIVE</span>' : '';
+            updateResult(`Mood: <b>${data.emotion.toUpperCase()}</b> ${autoStatus}`);
+
+            // Show YouTube player if video ID is available
+            if (data.video_id) {
+                const youtubePlayer = document.getElementById('youtube-player');
+                const iframe = document.getElementById('youtube-iframe');
+                const videoInfo = document.getElementById('video-info');
+
+                // Only update src if it's a different video to prevent reloading
+                const currentSrc = iframe.src;
+                const newSrc = `https://www.youtube.com/embed/${data.video_id}?autoplay=1`;
+
+                if (!currentSrc.includes(data.video_id)) {
+                    iframe.src = newSrc;
+                }
+
+                videoInfo.innerHTML = `🎵 <b>${data.song}</b><small>Based on your ${data.emotion} mood</small>`;
+                youtubePlayer.style.display = 'block';
+            } else {
+                window.open(data.video_url, '_blank');
+            }
+
+            lastResponse = data;
+        }
+
+        function startAutoDetection() {
+            if (!stream) {
+                alert("Please turn camera ON first!");
+                return;
+            }
+
+            if (isAutoDetecting) {
+                return;
+            }
+
+            isAutoDetecting = true;
+            updateResult('Starting Auto-DJ... <span class="auto-status">INITIALIZING</span>');
+
+            // Detect emotion every 10 seconds (gave a bit more time for song to play)
+            autoDetectionInterval = setInterval(() => {
+                detectEmotion();
+            }, 10000);
+
+            // Run first detection immediately
+            detectEmotion();
+        }
+
+        function stopAutoDetection() {
+            if (autoDetectionInterval) {
+                clearInterval(autoDetectionInterval);
+                autoDetectionInterval = null;
+            }
+            isAutoDetecting = false;
+            const resultEl = document.getElementById('result');
+            if (resultEl.innerText.includes('Auto-DJ')) {
+                updateResult("Auto-DJ stopped");
+            }
+        }
+    </script>
+
+</body>
+
+</html>
